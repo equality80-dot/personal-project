@@ -3,19 +3,24 @@ function stripHTML(html: string): string {
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
     .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "")
+    .replace(/&gt;/g, "")
     .replace(/\s{2,}/g, " ")
     .trim();
 }
 
+const PRIVATE_HOSTNAME = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|::1|0\.0\.0\.0)/i;
+
 function isValidURL(str: string): boolean {
   try {
     const url = new URL(str);
-    return url.protocol === "http:" || url.protocol === "https:";
+    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    if (PRIVATE_HOSTNAME.test(url.hostname)) return false;
+    return true;
   } catch {
     return false;
   }

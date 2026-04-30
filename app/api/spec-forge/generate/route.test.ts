@@ -99,6 +99,12 @@ describe("POST /api/spec-forge/generate", () => {
       const res = await POST(req);
       expect(res.status).toBe(400);
     });
+
+    it("returns 400 when content exceeds 50000 characters", async () => {
+      const req = makeRequest({ mode: "full", content: "a".repeat(50001) });
+      const res = await POST(req);
+      expect(res.status).toBe(400);
+    });
   });
 
   describe("mode: regen-ac", () => {

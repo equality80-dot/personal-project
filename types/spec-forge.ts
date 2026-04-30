@@ -25,6 +25,7 @@ export interface GenerateRequest {
   storyTitle?: string;
   acText?: string;
   refinement?: string;
+  existingTcIds?: string[];
 }
 
 export interface GenerateResponse {

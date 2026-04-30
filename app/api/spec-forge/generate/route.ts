@@ -141,12 +141,15 @@ export async function POST(request: Request) {
     if (!body.content || body.content.trim() === "") {
       return Response.json({ error: "content is required" }, { status: 400 });
     }
+    if (body.content.length > 50000) {
+      return Response.json({ error: "content exceeds maximum length" }, { status: 400 });
+    }
 
     try {
       const data = await callClaude(FULL_SYSTEM_PROMPT, body.content, 8192);
       return Response.json(data);
     } catch (err) {
-      console.error("Anthropic API error:", err);
+      console.error("Anthropic API error (full):", err instanceof Error ? err.message : "unknown");
       return Response.json({ error: "Upstream API error" }, { status: 502 });
     }
   }
@@ -156,14 +159,18 @@ export async function POST(request: Request) {
       return Response.json({ error: "storyTitle and acText are required" }, { status: 400 });
     }
 
+    const tcIdsHint =
+      body.existingTcIds && body.existingTcIds.length > 0
+        ? `\nExisting TC IDs in this story (do NOT reuse): ${body.existingTcIds.join(", ")}`
+        : "";
     const userContent = `User Story: ${body.storyTitle}
-Original AC: ${body.acText}${body.refinement ? `\nRefinement hint: ${body.refinement}` : ""}`;
+Original AC: ${body.acText}${body.refinement ? `\nRefinement hint: ${body.refinement}` : ""}${tcIdsHint}`;
 
     try {
       const data = await callClaude(REGEN_AC_SYSTEM_PROMPT, userContent, 2048);
       return Response.json(data);
     } catch (err) {
-      console.error("Anthropic API error:", err);
+      console.error("Anthropic API error (regen-ac):", err instanceof Error ? err.message : "unknown");
       return Response.json({ error: "Upstream API error" }, { status: 502 });
     }
   }
@@ -181,7 +188,7 @@ Original AC: ${body.acText}${body.refinement ? `\nRefinement hint: ${body.refine
       );
       return Response.json(data);
     } catch (err) {
-      console.error("Anthropic API error:", err);
+      console.error("Anthropic API error (regen-story):", err instanceof Error ? err.message : "unknown");
       return Response.json({ error: "Upstream API error" }, { status: 502 });
     }
   }

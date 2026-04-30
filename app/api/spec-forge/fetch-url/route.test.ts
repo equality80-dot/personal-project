@@ -82,4 +82,19 @@ describe("POST /api/spec-forge/fetch-url", () => {
     const body = await res.json();
     expect(body).toHaveProperty("error");
   });
+
+  describe("SSRF protection", () => {
+    it.each([
+      "http://localhost/admin",
+      "http://127.0.0.1/secret",
+      "http://169.254.169.254/latest/meta-data/",
+      "http://10.0.0.1/internal",
+      "http://192.168.1.1/router",
+      "http://172.16.0.1/internal",
+    ])("blocks private address: %s", async (url) => {
+      const req = makeRequest({ url });
+      const res = await POST(req);
+      expect(res.status).toBe(400);
+    });
+  });
 });

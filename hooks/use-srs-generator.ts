@@ -26,6 +26,8 @@ interface SrsGeneratorActions {
   regenAmbiguousAC: (storyId: string, acId: string, refinement: string) => Promise<void>;
   editStoryTitle: (storyId: string, newTitle: string) => Promise<void>;
   editAC: (storyId: string, acId: string, newText: string) => Promise<void>;
+  operationError: string | null;
+  clearOperationError: () => void;
 }
 
 export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
@@ -35,6 +37,7 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
   const [activeTab, setActiveTab] = useState<Tab>("text");
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [operationError, setOperationError] = useState<string | null>(null);
   const [result, setResult] = useState<GenerateResponse | null>(null);
 
   async function generate() {
@@ -123,6 +126,7 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
     setActiveTab("text");
     setIsGenerating(false);
     setError(null);
+    setOperationError(null);
     setResult(null);
   }
 
@@ -136,6 +140,7 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
     if (!story) return;
     const ac = story.acceptanceCriteria.find((a) => a.id === acId);
     if (!ac) return;
+    const existingTcIds = story.testCases.map((tc) => tc.id);
 
     try {
       const res = await fetch("/api/spec-forge/generate", {
@@ -146,6 +151,7 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
           storyTitle: story.title,
           acText: ac.text,
           refinement,
+          existingTcIds,
         }),
       });
 
@@ -175,7 +181,7 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
         };
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
+      setOperationError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
     }
   }
 
@@ -207,7 +213,7 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
         };
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
+      setOperationError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
     }
   }
 
@@ -215,6 +221,7 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
     if (!result) return;
     const story = result.stories.find((s) => s.id === storyId);
     if (!story) return;
+    const existingTcIds = story.testCases.map((tc) => tc.id);
 
     try {
       const res = await fetch("/api/spec-forge/generate", {
@@ -224,6 +231,7 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
           mode: "regen-ac",
           storyTitle: story.title,
           acText: newText,
+          existingTcIds,
         }),
       });
 
@@ -253,8 +261,12 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
         };
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
+      setOperationError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
     }
+  }
+
+  function clearOperationError() {
+    setOperationError(null);
   }
 
   return {
@@ -275,5 +287,7 @@ export function useSrsGenerator(): SrsGeneratorState & SrsGeneratorActions {
     regenAmbiguousAC,
     editStoryTitle,
     editAC,
+    operationError,
+    clearOperationError,
   };
 }

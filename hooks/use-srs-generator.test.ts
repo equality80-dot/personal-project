@@ -237,6 +237,91 @@ describe("useSrsGenerator", () => {
     });
   });
 
+  describe("editStoryTitle()", () => {
+    it("updates the targeted story title in state", async () => {
+      const updatedStory = {
+        id: "US-1",
+        title: "수정된 스토리 제목",
+        acceptanceCriteria: [{ id: "AC-1-1", text: "새로운 AC", isAmbiguous: false }],
+        testCases: [
+          {
+            id: "TC-010",
+            title: "새 테스트",
+            precondition: "조건",
+            steps: "단계",
+            expectedResult: "결과",
+          },
+        ],
+      };
+
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ stories: sampleStories }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ story: updatedStory }),
+        });
+
+      const { result } = renderHook(() => useSrsGenerator());
+      act(() => {
+        result.current.setTextInput("Todo 앱");
+      });
+      await act(async () => {
+        await result.current.generate();
+      });
+
+      await act(async () => {
+        await result.current.editStoryTitle("US-1", "수정된 스토리 제목");
+      });
+
+      const story = result.current.result?.stories.find((s) => s.id === "US-1");
+      expect(story?.title).toBe("수정된 스토리 제목");
+    });
+  });
+
+  describe("editAC()", () => {
+    it("updates the targeted AC text in state", async () => {
+      const updatedAC = { id: "AC-1-1", text: "수정된 AC 텍스트", isAmbiguous: false };
+      const updatedTCs = [
+        {
+          id: "TC-100",
+          title: "수정된 TC",
+          precondition: "조건",
+          steps: "단계",
+          expectedResult: "결과",
+        },
+      ];
+
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ stories: sampleStories }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ acceptanceCriteria: updatedAC, testCases: updatedTCs }),
+        });
+
+      const { result } = renderHook(() => useSrsGenerator());
+      act(() => {
+        result.current.setTextInput("Todo 앱");
+      });
+      await act(async () => {
+        await result.current.generate();
+      });
+
+      await act(async () => {
+        await result.current.editAC("US-1", "AC-1-1", "수정된 AC 텍스트");
+      });
+
+      const story = result.current.result?.stories.find((s) => s.id === "US-1");
+      const ac = story?.acceptanceCriteria.find((a) => a.id === "AC-1-1");
+      expect(ac?.text).toBe("수정된 AC 텍스트");
+    });
+  });
+
   describe("tab state preservation", () => {
     it("switching tabs preserves input content", () => {
       const { result } = renderHook(() => useSrsGenerator());

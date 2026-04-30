@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spec Forge — UI Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  /* ── b2fA preset tokens ── */
+  :root {
+    --background:          oklch(1 0 0);
+    --foreground:          oklch(0.145 0 0);
+    --card:                oklch(1 0 0);
+    --card-foreground:     oklch(0.145 0 0);
+    --primary:             oklch(0.205 0 0);
+    --primary-foreground:  oklch(0.985 0 0);
+    --secondary:           oklch(0.97 0 0);
+    --secondary-foreground:oklch(0.205 0 0);
+    --muted:               oklch(0.97 0 0);
+    --muted-foreground:    oklch(0.556 0 0);
+    --border:              oklch(0.922 0 0);
+    --input:               oklch(0.922 0 0);
+    --ring:                oklch(0.708 0 0);
+    --destructive:         oklch(0.577 0.245 27.325);
+    --radius:              0.625rem;
+    --warn-bg:             oklch(0.98 0.04 85);
+    --warn-border:         oklch(0.85 0.12 85);
+    --warn-text:           oklch(0.45 0.12 75);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    background: oklch(0.97 0 0);
+    color: var(--foreground);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── Screen nav ── */
+  #topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 44px;
+    overflow-x: auto;
+  }
+  #topbar .label {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-right: 8px;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+  .nav-btn {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border: none;
+    background: none;
+    color: var(--muted-foreground);
+    border-radius: calc(var(--radius) - 2px);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s, color 0.12s;
+  }
+  .nav-btn:hover { background: var(--muted); color: var(--foreground); }
+  .nav-btn.active { background: var(--foreground); color: var(--background); }
+
+  .vp-group { display: flex; margin-left: auto; gap: 4px; }
+  .vp-btn {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--muted-foreground);
+    border-radius: calc(var(--radius) - 2px);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .vp-btn.active { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+
+  /* ── Screen visibility ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── Mobile frame ── */
+  body.mobile .screen-wrap {
+    max-width: 390px;
+    margin: 32px auto;
+    background: var(--background);
+    border-radius: 44px;
+    border: 8px solid oklch(0.2 0 0);
+    box-shadow: 0 30px 60px -10px oklch(0 0 0 / 0.35), 0 0 0 1px oklch(0 0 0 / 0.1);
+    overflow: hidden;
+    min-height: 680px;
+  }
+  body.desktop .screen-wrap {
+    max-width: 760px;
+    margin: 32px auto;
+    background: var(--background);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 24px -4px oklch(0 0 0 / 0.08);
+    overflow: hidden;
+    min-height: 500px;
+  }
+
+  /* ── App shell ── */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+  }
+  .app-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .app-logo i { color: var(--foreground); }
+
+  /* ── Content ── */
+  .content { padding: 24px 20px; }
+
+  /* ── Tabs (input switch) ── */
+  .tab-list {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+    padding: 3px;
+    gap: 2px;
+    margin-bottom: 20px;
+  }
+  .tab-item {
+    flex: 1;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 0;
+    border-radius: calc(var(--radius) - 3px);
+    cursor: pointer;
+    color: var(--muted-foreground);
+    transition: all 0.15s;
+  }
+  .tab-item.active {
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 1px 3px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.06);
+  }
+
+  /* ── Form ── */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .field-label { font-size: 13px; font-weight: 500; color: var(--foreground); }
+  .field-hint  { font-size: 12px; color: var(--muted-foreground); }
+  .field-error { font-size: 12px; color: var(--destructive); display: flex; align-items: center; gap: 4px; }
+
+  .inp, .tarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--background);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--foreground);
+    outline: none;
+    transition: border-color 0.12s, box-shadow 0.12s;
+    resize: vertical;
+  }
+  .inp:focus, .tarea:focus {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px oklch(0.708 0 0 / 0.2);
+  }
+  .inp.error { border-color: var(--destructive); }
+  .inp.error:focus { box-shadow: 0 0 0 3px oklch(0.577 0.245 27.325 / 0.15); }
+  .inp::placeholder, .tarea::placeholder { color: var(--muted-foreground); }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .btn-primary:hover { background: oklch(0.28 0 0); }
+  .btn-outline {
+    background: var(--background);
+    color: var(--foreground);
+    border-color: var(--border);
+  }
+  .btn-outline:hover { background: var(--muted); }
+  .btn-ghost {
+    background: none;
+    color: var(--muted-foreground);
+    border-color: transparent;
+  }
+  .btn-ghost:hover { background: var(--muted); color: var(--foreground); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-full { width: 100%; }
+  .btn-icon { padding: 6px; border-radius: calc(var(--radius) - 2px); }
+  .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Story Card ── */
+  .story-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .story-header {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .story-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    margin-bottom: 4px;
+  }
+  .story-title { font-size: 14px; font-weight: 600; color: var(--foreground); }
+
+  /* ── AC List ── */
+  .ac-section { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .ac-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    margin-bottom: 10px;
+  }
+  .ac-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--muted);
+  }
+  .ac-item:last-child { border-bottom: none; }
+  .ac-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    min-width: 20px;
+    padding-top: 1px;
+  }
+  .ac-text { flex: 1; font-size: 13px; line-height: 1.5; }
+  .ac-edit-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted-foreground);
+    padding: 2px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  .ac-item:hover .ac-edit-btn { opacity: 1; }
+
+  /* ── Warning badge ── */
+  .badge-warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border: 1px solid var(--warn-border);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .warn-box {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-top: 10px;
+  }
+  .warn-box p { font-size: 12px; color: var(--warn-text); margin-bottom: 10px; line-height: 1.6; }
+
+  /* ── Test case table ── */
+  .tc-section { padding: 0; }
+  .tc-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+    width: 100%;
+    text-align: left;
+    transition: background 0.1s;
+  }
+  .tc-toggle:hover { background: var(--muted); color: var(--foreground); }
+  .tc-table-wrap { padding: 0 16px 16px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    background: var(--muted);
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--muted);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  tr:last-child td { border-bottom: none; }
+  .tc-id { font-weight: 600; color: var(--muted-foreground); white-space: nowrap; }
+
+  /* ── Inline edit ── */
+  .edit-input {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1.5px dashed var(--ring);
+    border-radius: calc(var(--radius) - 2px);
+    background: oklch(0.97 0 0);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--foreground);
+    outline: none;
+  }
+  .edit-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+  /* ── Skeleton ── */
+  .skel {
+    background: linear-gradient(90deg, var(--muted) 25%, var(--border) 50%, var(--muted) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: calc(var(--radius) - 2px);
+    height: 12px;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* ── Progress bar ── */
+  .progress-track { height: 3px; background: var(--muted); border-radius: 9999px; overflow: hidden; }
+  .progress-fill  { height: 100%; background: var(--primary); border-radius: 9999px; width: 0%; animation: progress 2s ease-out forwards; }
+  @keyframes progress { 0% { width: 5%; } 100% { width: 70%; } }
+
+  /* ── Result top bar ── */
+  .result-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  /* ── Screen notes ── */
+  .notes {
+    margin: 24px 20px 20px;
+    background: oklch(0.99 0.02 85);
+    border-left: 3px solid oklch(0.85 0.12 85);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 12px 16px;
+    font-size: 12px;
+  }
+  .notes summary { cursor: pointer; font-weight: 700; font-size: 11px; color: oklch(0.55 0.1 75); text-transform: uppercase; letter-spacing: 0.06em; }
+  .notes ul { margin: 8px 0 0 14px; color: var(--muted-foreground); }
+  .notes li { margin: 3px 0; line-height: 1.6; }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  /* ── Loading status ── */
+  .status-text { font-size: 12px; color: var(--muted-foreground); margin-top: 6px; }
+</style>
+</head>
+<body class="mobile">
+
+<!-- ── Nav bar ── -->
+<div id="topbar">
+  <span class="label">prototype</span>
+  <button class="nav-btn" id="nav-0" onclick="show(0)">입력·텍스트</button>
+  <button class="nav-btn" id="nav-1" onclick="show(1)">입력·URL</button>
+  <button class="nav-btn" id="nav-2" onclick="show(2)">생성 중</button>
+  <button class="nav-btn" id="nav-3" onclick="show(3)">결과</button>
+  <button class="nav-btn" id="nav-4" onclick="show(4)">결과·경고</button>
+  <button class="nav-btn" id="nav-5" onclick="show(5)">결과·수정</button>
+  <button class="nav-btn" id="nav-6" onclick="show(6)">입력·오류</button>
+  <div class="vp-group">
+    <button class="vp-btn active" id="vp-mobile" onclick="setVp('mobile')">Mobile</button>
+    <button class="vp-btn" id="vp-desktop" onclick="setVp('desktop')">Desktop</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Screen 0  입력 · 텍스트 탭
+     Scenarios: 1, 9, 11
+══════════════════════════════════════════ -->
+<div id="screen-0" class="screen" data-scenario="scenario-1,scenario-9,scenario-11">
+  <div class="screen-wrap">
+    <!-- header -->
+    <div class="app-header">
+      <div class="app-logo">
+        <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+        Spec Forge
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- tab list -->
+      <div class="tab-list">
+        <div class="tab-item active">텍스트</div>
+        <div class="tab-item">URL</div>
+      </div>
+
+      <!-- field -->
+      <div class="field">
+        <label class="field-label">프로젝트 설명</label>
+        <textarea class="tarea" rows="11"
+          placeholder="프로젝트 요구사항, 기획 내용, 회의록 등을 입력하세요.
+
+예)
+사용자가 이메일/비밀번호로 로그인할 수 있어야 한다.
+관리자는 사용자 목록을 조회하고 삭제할 수 있어야 한다.
+대시보드에서 월별 매출 통계를 확인할 수 있어야 한다."></textarea>
+      </div>
+
+      <button class="btn btn-primary btn-full" style="height:40px;">
+        <i data-lucide="zap" style="width:14px;height:14px;"></i>
+        SRS 생성
+      </button>
+    </div>
+
+    <div class="notes">
+      <details open>
+        <summary>Notes</summary>
+        <ul>
+          <li>트리거: 앱 최초 진입 / "새로 시작" 클릭</li>
+          <li>인터랙션: URL 탭 클릭 → Screen 1 / "SRS 생성" → Screen 2</li>
+          <li>전환: 빈 입력 채로 생성 클릭 → Screen 6</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Screen 1  입력 · URL 탭
+     Scenarios: 2, 10, 11
+══════════════════════════════════════════ -->
+<div id="screen-1" class="screen" data-scenario="scenario-2,scenario-10,scenario-11">
+  <div class="screen-wrap">
+    <div class="app-header">
+      <div class="app-logo">
+        <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+        Spec Forge
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="tab-list">
+        <div class="tab-item">텍스트</div>
+        <div class="tab-item active">URL</div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">기획 문서 URL</label>
+        <input class="inp" type="text" placeholder="https://notion.so/your-spec-page" />
+        <span class="field-hint">Notion, Confluence, GitHub Wiki 등 공개 URL</span>
+      </div>
+
+      <div class="field">
+        <label class="field-label" style="display:flex;align-items:center;gap:6px;">
+          추가 설명
+          <span style="font-size:12px;font-weight:400;color:var(--muted-foreground);">(선택)</span>
+        </label>
+        <textarea class="tarea" rows="6"
+          placeholder="URL 문서에 부족한 내용을 보완하거나 특별히 강조할 요구사항을 입력하세요.
+
+예) 위 문서에 명시되지 않았지만, 모바일 웹도 지원해야 합니다."></textarea>
+      </div>
+
+      <button class="btn btn-primary btn-full" style="height:40px;">
+        <i data-lucide="zap" style="width:14px;height:14px;"></i>
+        SRS 생성
+      </button>
+    </div>
+
+    <div class="notes">
+      <details open>
+        <summary>Notes</summary>
+        <ul>
+          <li>트리거: 텍스트 탭에서 URL 탭 클릭 (텍스트 탭 내용 유지)</li>
+          <li>인터랙션: 텍스트 탭 클릭 → Screen 0 / 생성 클릭 → Screen 2</li>
+          <li>전환: 빈 URL → Screen 6 / 접근 불가 URL → Screen 6</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Screen 2  생성 중 (로딩)
+     Scenarios: 1, 2
+══════════════════════════════════════════ -->
+<div id="screen-2" class="screen" data-scenario="scenario-1,scenario-2">
+  <div class="screen-wrap">
+    <div class="app-header">
+      <div class="app-logo">
+        <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+        Spec Forge
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="progress-track" style="margin-bottom:6px;">
+        <div class="progress-fill"></div>
+      </div>
+      <p class="status-text" style="margin-bottom:24px;">User Story 분석 중… 잠시 기다려주세요</p>
+
+      <!-- Skeleton card 1 -->
+      <div class="story-card" style="padding:16px;">
+        <div class="skel" style="width:55%;margin-bottom:10px;"></div>
+        <div class="skel" style="width:85%;margin-bottom:6px;height:10px;"></div>
+        <div class="skel" style="width:75%;margin-bottom:6px;height:10px;"></div>
+        <div class="skel" style="width:65%;height:10px;"></div>
+        <div class="divider"></div>
+        <div class="skel" style="width:100%;height:56px;"></div>
+      </div>
+
+      <!-- Skeleton card 2 -->
+      <div class="story-card" style="padding:16px;opacity:0.55;">
+        <div class="skel" style="width:48%;margin-bottom:10px;"></div>
+        <div class="skel" style="width:90%;margin-bottom:6px;height:10px;"></div>
+        <div class="skel" style="width:68%;height:10px;"></div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <details open>
+        <summary>Notes</summary>
+        <ul>
+          <li>트리거: "SRS 생성" 클릭 직후</li>
+          <li>인터랙션: 생성 완료 전까지 모든 입력·버튼 비활성화</li>
+          <li>전환: 완료 → Screen 3 또는 4 / 실패 → Screen 6</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Screen 3  결과 — 정상
+     Scenarios: 1, 2, 7, 8
+══════════════════════════════════════════ -->
+<div id="screen-3" class="screen" data-scenario="scenario-1,scenario-2,scenario-7,scenario-8">
+  <div class="screen-wrap">
+    <div class="result-topbar">
+      <div class="app-logo">
+        <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+        Spec Forge
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm">
+          <i data-lucide="rotate-ccw" style="width:12px;height:12px;"></i>
+          새로 시작
+        </button>
+        <button class="btn btn-primary btn-sm">
+          <i data-lucide="download" style="width:12px;height:12px;"></i>
+          .md 다운로드
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Story 1 -->
+      <div class="story-card">
+        <div class="story-header">
+          <div style="flex:1;">
+            <div class="story-label">User Story 1</div>
+            <div class="story-title">사용자로서 이메일과 비밀번호로 로그인할 수 있다</div>
+          </div>
+          <button class="btn btn-ghost btn-icon">
+            <i data-lucide="pencil" style="width:13px;height:13px;"></i>
+          </button>
+        </div>
+
+        <div class="ac-section">
+          <div class="ac-section-label">Acceptance Criteria</div>
+          <div class="ac-item">
+            <span class="ac-num">AC 1</span>
+            <span class="ac-text">이메일과 비밀번호를 입력하고 로그인 버튼을 클릭하면 대시보드 화면으로 이동한다</span>
+            <button class="ac-edit-btn"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+          </div>
+          <div class="ac-item">
+            <span class="ac-num">AC 2</span>
+            <span class="ac-text">잘못된 비밀번호를 입력하면 "이메일 또는 비밀번호가 올바르지 않습니다" 메시지가 표시된다</span>
+            <button class="ac-edit-btn"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+          </div>
+          <div class="ac-item">
+            <span class="ac-num">AC 3</span>
+            <span class="ac-text">이메일 형식이 아닌 값을 입력하면 제출 전에 "올바른 이메일 형식을 입력하세요" 오류가 표시된다</span>
+            <button class="ac-edit-btn"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+          </div>
+        </div>
+
+        <div class="tc-section">
+          <details>
+            <summary class="tc-toggle">
+              <i data-lucide="chevron-right" style="width:13px;height:13px;"></i>
+              테스트 케이스 3건
+            </summary>
+            <div class="tc-table-wrap">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>제목</th><th>전제조건</th><th>단계</th><th>예상 결과</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="tc-id">TC-001</td>
+                    <td>정상 로그인</td>
+                    <td>유효한 계정 존재</td>
+                    <td>이메일·비밀번호 입력 → 로그인 클릭</td>
+                    <td>대시보드 화면으로 이동</td>
+                  </tr>
+                  <tr>
+                    <td class="tc-id">TC-002</td>
+                    <td>잘못된 비밀번호</td>
+                    <td>유효한 이메일 계정</td>
+                    <td>올바른 이메일 + 틀린 비밀번호 → 로그인 클릭</td>
+                    <td>"이메일 또는 비밀번호가 올바르지 않습니다" 표시</td>
+                  </tr>
+                  <tr>
+                    <td class="tc-id">TC-003</td>
+                    <td>이메일 형식 오류</td>
+                    <td>—</td>
+                    <td>"notanemail" 입력 → 로그인 클릭</td>
+                    <td>"올바른 이메일 형식" 오류 표시, 폼 미제출</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Story 2 -->
+      <div class="story-card">
+        <div class="story-header">
+          <div style="flex:1;">
+            <div class="story-label">User Story 2</div>
+            <div class="story-title">관리자로서 사용자 목록을 조회하고 삭제할 수 있다</div>
+          </div>
+          <button class="btn btn-ghost btn-icon">
+            <i data-lucide="pencil" style="width:13px;height:13px;"></i>
+          </button>
+        </div>
+
+        <div class="ac-section">
+          <div class="ac-section-label">Acceptance Criteria</div>
+          <div class="ac-item">
+            <span class="ac-num">AC 1</span>
+            <span class="ac-text">관리자 페이지에 접속하면 전체 사용자 목록이 표 형태로 표시된다</span>
+            <button class="ac-edit-btn"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+          </div>
+          <div class="ac-item">
+            <span class="ac-num">AC 2</span>
+            <span class="ac-text">삭제 버튼 클릭 시 확인 다이얼로그가 나타나고, 확인하면 목록에서 해당 사용자가 사라진다</span>
+            <button class="ac-edit-btn"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+          </div>
+        </div>
+
+        <div class="tc-section">
+          <details>
+            <summary class="tc-toggle">
+              <i data-lucide="chevron-right" style="width:13px;height:13px;"></i>
+              테스트 케이스 2건
+            </summary>
+            <div class="tc-table-wrap">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>제목</th><th>전제조건</th><th>단계</th><th>예상 결과</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="tc-id">TC-004</td>
+                    <td>사용자 목록 조회</td>
+                    <td>관리자 계정으로 로그인됨</td>
+                    <td>관리자 페이지 접속</td>
+                    <td>사용자 목록 표 표시됨</td>
+                  </tr>
+                  <tr>
+                    <td class="tc-id">TC-005</td>
+                    <td>사용자 삭제</td>
+                    <td>관리자 로그인, 목록 표시됨</td>
+                    <td>삭제 클릭 → 확인 다이얼로그 → 확인</td>
+                    <td>해당 사용자 목록에서 제거됨</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+
+    <div class="notes">
+      <details open>
+        <summary>Notes</summary>
+        <ul>
+          <li>트리거: LLM 생성 완료 (모호함 없음)</li>
+          <li>인터랙션: Story 연필 → Screen 5 / AC 연필 → Screen 5</li>
+          <li>인터랙션: "테스트 케이스 N건" 클릭 → 테이블 펼침/접기</li>
+          <li>인터랙션: "새로 시작" → Screen 0 / ".md 다운로드" → 파일 저장</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Screen 4  결과 — 모호함 경고
+     Scenarios: 3, 4
+══════════════════════════════════════════ -->
+<div id="screen-4" class="screen" data-scenario="scenario-3,scenario-4">
+  <div class="screen-wrap">
+    <div class="result-topbar">
+      <div class="app-logo">
+        <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+        Spec Forge
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm">
+          <i data-lucide="rotate-ccw" style="width:12px;height:12px;"></i>
+          새로 시작
+        </button>
+        <button class="btn btn-primary btn-sm">
+          <i data-lucide="download" style="width:12px;height:12px;"></i>
+          .md 다운로드
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="story-card">
+        <div class="story-header">
+          <div style="flex:1;">
+            <div class="story-label">User Story 1</div>
+            <div class="story-title">사용자로서 시스템이 빠르게 응답해야 한다</div>
+          </div>
+          <button class="btn btn-ghost btn-icon">
+            <i data-lucide="pencil" style="width:13px;height:13px;"></i>
+          </button>
+        </div>
+
+        <div class="ac-section">
+          <div class="ac-section-label">Acceptance Criteria</div>
+
+          <!-- Normal AC -->
+          <div class="ac-item">
+            <span class="ac-num">AC 1</span>
+            <span class="ac-text">메인 페이지가 3초 이내에 완전히 로드된다</span>
+            <button class="ac-edit-btn"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+          </div>
+
+          <!-- Ambiguous AC -->
+          <div class="ac-item" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <span class="ac-num">AC 2</span>
+              <span class="ac-text" style="flex:1;">시스템이 빠르게 응답해야 한다</span>
+              <span class="badge-warn">
+                <i data-lucide="triangle-alert" style="width:11px;height:11px;"></i>
+                모호함
+              </span>
+              <button class="ac-edit-btn" style="opacity:1;"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+            </div>
+            <div class="warn-box">
+              <p>"빠르게"의 기준이 측정 불가능합니다. 구체적인 수치를 입력하면 이 항목과 연관 테스트 케이스를 재생성합니다.</p>
+              <textarea class="tarea" rows="2" style="font-size:13px;"
+                placeholder="예) API 응답 시간이 95th percentile 기준 500ms 이내여야 한다"></textarea>
+              <div style="margin-top:8px;">
+                <button class="btn btn-outline btn-sm">
+                  <i data-lucide="refresh-cw" style="width:12px;height:12px;"></i>
+                  이 항목 재생성
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Normal AC -->
+          <div class="ac-item">
+            <span class="ac-num">AC 3</span>
+            <span class="ac-text">대용량 파일(100MB 이상) 업로드 시 프로그레스 바가 표시된다</span>
+            <button class="ac-edit-btn"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+          </div>
+        </div>
+
+        <div class="tc-section">
+          <details>
+            <summary class="tc-toggle">
+              <i data-lucide="chevron-right" style="width:13px;height:13px;"></i>
+              테스트 케이스 2건 <span style="color:var(--warn-text);font-size:11px;">(AC 2 경고 미해소 — 미생성)</span>
+            </summary>
+            <div class="tc-table-wrap">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>제목</th><th>전제조건</th><th>단계</th><th>예상 결과</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="tc-id">TC-001</td>
+                    <td>메인 페이지 로드</td>
+                    <td>일반 네트워크 환경</td>
+                    <td>메인 페이지 접속</td>
+                    <td>3초 이내 완전 로드</td>
+                  </tr>
+                  <tr>
+                    <td class="tc-id">TC-002</td>
+                    <td>대용량 파일 업로드</td>
+                    <td>파일 크기 100MB 초과</td>
+                    <td>파일 선택 → 업로드 시작</td>
+                    <td>프로그레스 바 표시됨</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <details open>
+        <summary>Notes</summary>
+        <ul>
+          <li>트리거: 생성 완료 후 측정 불가능한 AC가 포함된 경우</li>
+          <li>인터랙션: 보완 텍스트 입력 → "이 항목 재생성" → AC 2 + 연관 TC만 업데이트</li>
+          <li>인터랙션: 재생성 후 모호함 해소 → ⚠ 배지 제거, 경고 박스 닫힘</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Screen 5  결과 — 인라인 수정
+     Scenarios: 5, 6
+══════════════════════════════════════════ -->
+<div id="screen-5" class="screen" data-scenario="scenario-5,scenario-6">
+  <div class="screen-wrap">
+    <div class="result-topbar">
+      <div class="app-logo">
+        <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+        Spec Forge
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm"><i data-lucide="rotate-ccw" style="width:12px;height:12px;"></i> 새로 시작</button>
+        <button class="btn btn-primary btn-sm"><i data-lucide="download" style="width:12px;height:12px;"></i> .md 다운로드</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="story-card">
+        <div class="story-header">
+          <div style="flex:1;">
+            <div class="story-label">User Story 1 — 제목 수정 중</div>
+            <!-- Inline edit input -->
+            <input class="edit-input" value="사용자로서 이메일과 비밀번호로 로그인할 수 있다" />
+            <div class="edit-actions">
+              <button class="btn btn-primary btn-sm">
+                <i data-lucide="check" style="width:12px;height:12px;"></i>
+                확인 (하위 항목 재생성)
+              </button>
+              <button class="btn btn-outline btn-sm">
+                <i data-lucide="x" style="width:12px;height:12px;"></i>
+                취소
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ac-section">
+          <div class="ac-section-label">Acceptance Criteria</div>
+
+          <!-- AC 1 in edit mode -->
+          <div class="ac-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="ac-num">AC 1</span>
+              <span style="font-size:11px;color:var(--muted-foreground);">수정 중</span>
+            </div>
+            <textarea class="tarea" rows="2" style="font-size:13px;">이메일과 비밀번호를 입력하고 로그인 버튼을 클릭하면 대시보드 화면으로 이동한다</textarea>
+            <div class="edit-actions">
+              <button class="btn btn-primary btn-sm">
+                <i data-lucide="check" style="width:12px;height:12px;"></i>
+                확인 (연관 TC 재생성)
+              </button>
+              <button class="btn btn-outline btn-sm">
+                <i data-lucide="x" style="width:12px;height:12px;"></i>
+                취소
+              </button>
+            </div>
+          </div>
+
+          <!-- AC 2 read-only (unaffected) -->
+          <div class="ac-item" style="opacity:0.5;">
+            <span class="ac-num">AC 2</span>
+            <span class="ac-text">잘못된 비밀번호를 입력하면 오류 메시지가 표시된다</span>
+          </div>
+        </div>
+
+        <div class="tc-section">
+          <details open>
+            <summary class="tc-toggle">
+              <i data-lucide="chevron-right" style="width:13px;height:13px;"></i>
+              테스트 케이스 <span style="color:var(--muted-foreground);font-size:11px;">(AC 1 확인 후 TC-001 재생성 예정)</span>
+            </summary>
+            <div class="tc-table-wrap">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>제목</th><th>전제조건</th><th>단계</th><th>예상 결과</th></tr>
+                </thead>
+                <tbody>
+                  <tr style="opacity:0.35;">
+                    <td class="tc-id">TC-001</td>
+                    <td colspan="4" style="font-style:italic;color:var(--muted-foreground);">확인 후 재생성…</td>
+                  </tr>
+                  <tr>
+                    <td class="tc-id">TC-002</td>
+                    <td>잘못된 비밀번호</td>
+                    <td>유효한 이메일</td>
+                    <td>틀린 비밀번호 → 로그인 클릭</td>
+                    <td>오류 메시지 표시</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <details open>
+        <summary>Notes</summary>
+        <ul>
+          <li>트리거: 연필 아이콘 클릭 (Story 제목 또는 AC 항목)</li>
+          <li>인터랙션: "확인" → 연관 하위 항목 재생성 / "취소" → 원래 값 복원</li>
+          <li>인터랙션: Story 제목 수정 → AC 전체 + TC 전체 재생성</li>
+          <li>인터랙션: AC 수정 → 해당 TC 행만 재생성, 다른 항목 불변</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     Screen 6  입력 — 오류 상태
+     Scenarios: 9, 10
+══════════════════════════════════════════ -->
+<div id="screen-6" class="screen" data-scenario="scenario-9,scenario-10">
+  <div class="screen-wrap">
+    <div class="app-header">
+      <div class="app-logo">
+        <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+        Spec Forge
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Scenario 9: 빈 입력 오류 -->
+      <div style="margin-bottom:32px;">
+        <p style="font-size:12px;font-weight:600;color:var(--muted-foreground);margin-bottom:12px;letter-spacing:0.04em;text-transform:uppercase;">Scenario 9 — 빈 입력</p>
+        <div class="tab-list">
+          <div class="tab-item active">텍스트</div>
+          <div class="tab-item">URL</div>
+        </div>
+        <div class="field">
+          <label class="field-label">프로젝트 설명</label>
+          <textarea class="tarea" rows="6" style="border-color:var(--destructive);"
+            placeholder="프로젝트 요구사항을 입력하세요…"></textarea>
+          <span class="field-error">
+            <i data-lucide="alert-circle" style="width:13px;height:13px;"></i>
+            내용을 입력하세요
+          </span>
+        </div>
+        <button class="btn btn-primary btn-full" style="height:40px;">
+          <i data-lucide="zap" style="width:14px;height:14px;"></i>
+          SRS 생성
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Scenario 10: URL 접근 실패 -->
+      <div>
+        <p style="font-size:12px;font-weight:600;color:var(--muted-foreground);margin-bottom:12px;letter-spacing:0.04em;text-transform:uppercase;">Scenario 10 — URL 접근 불가</p>
+        <div class="tab-list">
+          <div class="tab-item">텍스트</div>
+          <div class="tab-item active">URL</div>
+        </div>
+        <div class="field">
+          <label class="field-label">기획 문서 URL</label>
+          <input class="inp error" type="text" value="https://internal.notion.so/private-page" />
+          <span class="field-error">
+            <i data-lucide="alert-circle" style="width:13px;height:13px;"></i>
+            URL에 접근할 수 없습니다. 공개 URL인지 확인하세요
+          </span>
+        </div>
+        <button class="btn btn-primary btn-full" style="height:40px;">
+          <i data-lucide="zap" style="width:14px;height:14px;"></i>
+          SRS 생성
+        </button>
+      </div>
+
+    </div>
+
+    <div class="notes">
+      <details open>
+        <summary>Notes</summary>
+        <ul>
+          <li>트리거(S9): 텍스트 비어있는 채로 "SRS 생성" 클릭</li>
+          <li>트리거(S10): 접근 불가 URL로 "SRS 생성" 클릭</li>
+          <li>인터랙션: 오류 수정 후 재클릭 → Screen 2</li>
+          <li>오류 메시지 위치: 해당 입력창 바로 아래</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('screen-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+}
+function setVp(mode) {
+  document.body.className = mode;
+  document.querySelectorAll('.vp-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('vp-' + mode).classList.add('active');
+}
+document.addEventListener('DOMContentLoaded', function() {
+  show(0);
+  lucide.createIcons();
+});
+</script>
+</body>
+</html>
