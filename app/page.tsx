@@ -3,6 +3,7 @@
 import { useSrsGenerator } from "@/hooks/use-srs-generator";
 import { InputPanel } from "@/components/spec-forge/input-panel";
 import { StoryCard } from "@/components/spec-forge/story-card";
+import { ResultHeader } from "@/components/spec-forge/result-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 
@@ -36,6 +37,10 @@ export default function Page() {
     setUrlAdditionalText,
     setActiveTab,
     generate,
+    reset,
+    regenAmbiguousAC,
+    editStoryTitle,
+    editAC,
   } = useSrsGenerator();
 
   return (
@@ -47,34 +52,34 @@ export default function Page() {
         </p>
       </div>
 
-      <InputPanel
-        textInput={textInput}
-        urlInput={urlInput}
-        urlAdditionalText={urlAdditionalText}
-        activeTab={activeTab}
-        isGenerating={isGenerating}
-        error={error}
-        onTextInputChange={setTextInput}
-        onUrlInputChange={setUrlInput}
-        onUrlAdditionalTextChange={setUrlAdditionalText}
-        onTabChange={setActiveTab}
-        onGenerate={generate}
-      />
+      {!result && (
+        <InputPanel
+          textInput={textInput}
+          urlInput={urlInput}
+          urlAdditionalText={urlAdditionalText}
+          activeTab={activeTab}
+          isGenerating={isGenerating}
+          error={error}
+          onTextInputChange={setTextInput}
+          onUrlInputChange={setUrlInput}
+          onUrlAdditionalTextChange={setUrlAdditionalText}
+          onTabChange={setActiveTab}
+          onGenerate={generate}
+        />
+      )}
 
       {isGenerating && <LoadingSkeleton />}
 
       {result && !isGenerating && (
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-muted-foreground">
-            {result.stories.length}개의 User Story가 생성되었습니다.
-          </p>
+        <div className="flex flex-col gap-6">
+          <ResultHeader stories={result.stories} onReset={reset} />
           {result.stories.map((story) => (
             <StoryCard
               key={story.id}
               story={story}
-              onRegenAmbiguousAC={() => {}}
-              onEditTitle={() => {}}
-              onEditAC={() => {}}
+              onRegenAmbiguousAC={regenAmbiguousAC}
+              onEditTitle={editStoryTitle}
+              onEditAC={editAC}
             />
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { StoryCard } from "./story-card";
 import type { UserStory } from "@/types/spec-forge";
 
@@ -62,5 +63,27 @@ describe("StoryCard", () => {
     render(<StoryCard story={sampleStory} onRegenAmbiguousAC={noop} onEditTitle={noop} onEditAC={noop} />);
     expect(screen.getByText("AC-1-1")).toBeInTheDocument();
     expect(screen.getByText("AC-1-2")).toBeInTheDocument();
+  });
+
+  it("shows refinement textarea below ambiguous AC", () => {
+    render(<StoryCard story={sampleStory} onRegenAmbiguousAC={noop} onEditTitle={noop} onEditAC={noop} />);
+    expect(screen.getByPlaceholderText(/보완/i)).toBeInTheDocument();
+  });
+
+  it("shows regen button for ambiguous AC", () => {
+    render(<StoryCard story={sampleStory} onRegenAmbiguousAC={noop} onEditTitle={noop} onEditAC={noop} />);
+    expect(screen.getByRole("button", { name: /이 항목 재생성/i })).toBeInTheDocument();
+  });
+
+  it("calls onRegenAmbiguousAC with correct args when regen button is clicked", async () => {
+    const user = userEvent.setup();
+    const onRegenAmbiguousAC = vi.fn();
+    render(<StoryCard story={sampleStory} onRegenAmbiguousAC={onRegenAmbiguousAC} onEditTitle={noop} onEditAC={noop} />);
+
+    const textarea = screen.getByPlaceholderText(/보완/i);
+    await user.type(textarea, "200ms 이내");
+
+    await user.click(screen.getByRole("button", { name: /이 항목 재생성/i }));
+    expect(onRegenAmbiguousAC).toHaveBeenCalledWith("US-1", "AC-1-2", "200ms 이내");
   });
 });

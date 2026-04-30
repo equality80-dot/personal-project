@@ -1,6 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { InlineEdit } from "@/components/spec-forge/inline-edit";
 import type { UserStory, AcceptanceCriteria } from "@/types/spec-forge";
 import { TriangleAlertIcon } from "lucide-react";
 
@@ -19,15 +23,19 @@ interface AcItemProps {
 }
 
 function AcItem({ ac, storyId, onRegenAmbiguousAC, onEditAC }: AcItemProps) {
-  void onRegenAmbiguousAC;
-  void onEditAC;
-  void storyId;
+  const [refinement, setRefinement] = useState("");
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <div className="flex items-start gap-2">
         <span className="shrink-0 text-xs font-mono text-muted-foreground mt-0.5">{ac.id}</span>
-        <span className="text-sm flex-1">{ac.text}</span>
+        <div className="flex-1">
+          <InlineEdit
+            value={ac.text}
+            onSave={(newText) => onEditAC(storyId, ac.id, newText)}
+            className="text-sm"
+          />
+        </div>
         {ac.isAmbiguous && (
           <Badge variant="destructive" className="shrink-0">
             <TriangleAlertIcon data-icon="inline-start" />
@@ -35,18 +43,39 @@ function AcItem({ ac, storyId, onRegenAmbiguousAC, onEditAC }: AcItemProps) {
           </Badge>
         )}
       </div>
+      {ac.isAmbiguous && (
+        <div className="ml-10 flex flex-col gap-2">
+          <Textarea
+            placeholder="보완 설명을 입력하세요. 예: 응답 시간 200ms 이내"
+            rows={2}
+            value={refinement}
+            onChange={(e) => setRefinement(e.target.value)}
+            className="text-sm"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => onRegenAmbiguousAC(storyId, ac.id, refinement)}
+          >
+            이 항목 재생성
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
 
 export function StoryCard({ story, onRegenAmbiguousAC, onEditTitle, onEditAC }: StoryCardProps) {
-  void onEditTitle;
-
   return (
     <div className="flex flex-col gap-4 rounded-lg border p-4">
       <div className="flex items-center gap-2">
         <span className="text-xs font-mono text-muted-foreground">{story.id}</span>
-        <h2 className="text-base font-semibold">{story.title}</h2>
+        <h2 className="text-base font-semibold">
+          <InlineEdit
+            value={story.title}
+            onSave={(newTitle) => onEditTitle(story.id, newTitle)}
+          />
+        </h2>
       </div>
 
       <div className="flex flex-col gap-2">

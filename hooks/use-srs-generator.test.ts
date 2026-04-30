@@ -189,6 +189,54 @@ describe("useSrsGenerator", () => {
     });
   });
 
+  describe("regenAmbiguousAC()", () => {
+    it("updates only the targeted AC and its TCs in state", async () => {
+      const updatedAC = { id: "AC-1-2", text: "응답 시간이 200ms 이하이다", isAmbiguous: false };
+      const updatedTCs = [
+        {
+          id: "TC-002",
+          title: "응답 시간 검증",
+          precondition: "네트워크 정상",
+          steps: "요청 전송",
+          expectedResult: "200ms 이내",
+        },
+      ];
+
+      // First, set up a result
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ stories: sampleStories }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ acceptanceCriteria: updatedAC, testCases: updatedTCs }),
+        });
+
+      const { result } = renderHook(() => useSrsGenerator());
+      act(() => {
+        result.current.setTextInput("Todo 앱");
+      });
+      await act(async () => {
+        await result.current.generate();
+      });
+
+      // Now regen the ambiguous AC
+      await act(async () => {
+        await result.current.regenAmbiguousAC("US-1", "AC-1-2", "200ms 이내로");
+      });
+
+      const story = result.current.result?.stories.find((s) => s.id === "US-1");
+      const regenAC = story?.acceptanceCriteria.find((a) => a.id === "AC-1-2");
+      expect(regenAC?.text).toBe("응답 시간이 200ms 이하이다");
+      expect(regenAC?.isAmbiguous).toBe(false);
+
+      // Non-targeted AC should be unchanged
+      const otherAC = story?.acceptanceCriteria.find((a) => a.id === "AC-1-1");
+      expect(otherAC?.text).toBe("제목 입력 후 저장 시 목록에 나타난다");
+    });
+  });
+
   describe("tab state preservation", () => {
     it("switching tabs preserves input content", () => {
       const { result } = renderHook(() => useSrsGenerator());
